@@ -1,0 +1,23 @@
+.procurementWorkspace .procurementRecovery,.procurementIncoming{margin:1rem 0;padding:1rem;border:1px solid #a5beb4;border-radius:12px;background:#edf5f0;color:#173e36;overflow-wrap:anywhere}
+.procurementWorkspace .procurementRecovery{border:2px solid #9c4c2b;background:#fff4e6;color:#532714}
+.procurementWorkspace .procurementRecovery p{color:#653b26}
+.procurementIncoming h3,.procurementRecovery h3{margin:.2rem 0 .5rem}
+.procurementIncoming p{line-height:1.6}
+.procurementIncoming dl{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.procurementIncoming dt{font-weight:800}.procurementIncoming dd{margin:.35rem 0}
+.procurementIncoming summary{min-height:44px;padding:.7rem 0;cursor:pointer;font-weight:800}
+.incomingActions,.procurementRecovery>div{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.8rem}
+.procurementWorkspace :is(.incomingActions,.procurementRecovery,.workspaceEmpty) button{min-height:44px;border:1px solid #075044;border-radius:8px;background:#fff;color:#075044;padding:.65rem .9rem;font-weight:800}
+.procurementWorkspace .incomingActions button:first-child{background:#075044;color:#fff}
+.procurementWorkspace :is(input,select,textarea,button,a,[tabindex]):focus-visible{outline:3px solid #a65b15;outline-offset:3px}
+.procurementWorkspace .compareScroll{max-width:100%;overflow-x:auto;border:1px solid #ccd8d4;border-radius:12px}
+.procurementWorkspace .compareTable{overflow:visible;border:0;border-radius:0}
+.procurementWorkspace .compareTable>[role=row]{grid-template-columns:150px repeat(var(--comparison-columns),minmax(180px,1fr));min-width:calc(150px + var(--comparison-columns)*180px)}
+.procurementWorkspace .compareTable [role=columnheader]{overflow-wrap:anywhere}
+.procurementWorkspace :is(.scopeBrief>div,label,.procurementTools>*){min-width:0}
+.procurementWorkspace .scopeBrief p{overflow-wrap:anywhere}
+@media(max-width:620px){.procurementIncoming dl{grid-template-columns:1fr}.incomingActions,.procurementRecovery>div{display:grid}.procurementWorkspace .compareScroll{width:100%}}
+@media(max-width:900px){.procurementWorkspace .needsCatalog>header{align-items:stretch;flex-direction:column}.procurementWorkspace .needsCatalog>header label{min-width:0}}
+/* A distinct name prevents catalog-route CSS from turning this table into a fixed overlay. */
+.procurementCompareTray{margin-top:2rem;border-top:1px solid #cbd8d3;padding-top:1rem}
+.procurementCompareTray button{min-height:44px;border:1px solid #78978c;border-radius:8px;background:#edf4f1;color:#075044;font-weight:850;padding:.6rem .9rem;cursor:pointer}
