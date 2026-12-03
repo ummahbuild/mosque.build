@@ -242,7 +242,7 @@ export function ProcurementWorkspace(){
 </label>
 <label>Requirements and exclusions<textarea maxLength={10000} value={notes} onChange={event=>persist({notes:event.target.value})} placeholder="Performance, samples, documents, installation, exclusions…"/>
 </label>
-<button type="button" disabled={!canExportProcurement(draft)} aria-describedby="scope-export-help" onClick={exportBrief}>Export scope brief ({pack.length} records)</button>
+<button type="button" disabled={!canExportProcurement(draft)} aria-describedby="scope-export-help" onClick={exportBrief}>Export scope brief ({pack.length} {pack.length===1?"record":"records"})</button>
 <p id="scope-export-help">{canExportProcurement(draft)?"Export your requirements with or without supplier records.":"Add a quantity, requirement or supplier record to export your brief."}</p>
 </div>
 </section>
