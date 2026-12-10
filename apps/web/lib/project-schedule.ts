@@ -38,6 +38,8 @@ export function patchScheduleTask(state:ScheduleState,id:string,patch:Partial<Sc
  if(patch.status==="not-started")task.progress=0;
  if(patch.progress!==undefined&&patch.progress<100&&original.status==="complete")task.status="in-progress";
  if(task.progress>0&&task.status==="not-started")task.status="in-progress";
+ // Any change to a completed record needs a fresh review, even if its fields remain valid.
+ if(original.status==="complete"&&task.status==="complete"&&patch.status!=="complete"&&["name","phase","start","finish","responsibleRole","evidenceRef","dependsOn"].some(key=>JSON.stringify(task[key as keyof ScheduleTask])!==JSON.stringify(original[key as keyof ScheduleTask])))task.status="ready-for-review";
  const tasks=state.tasks.map(item=>item.id===id?task:item);
  if(dependencyCycle(tasks)||task.dependsOn.some(dep=>dep===id||!tasks.some(item=>item.id===dep)))throw new Error("This dependency would create a cycle or refer to a missing activity. Nothing was saved.");
  if((task.progress>original.progress||patch.status==="in-progress"||patch.status==="ready-for-review"||patch.status==="complete")&&taskBlockers(task,tasks).length)throw new Error("Complete the prerequisite activities with dates, role and evidence before advancing this activity.");
