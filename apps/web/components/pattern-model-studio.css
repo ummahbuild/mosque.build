@@ -6,8 +6,8 @@
 .patternModelScore b{color:#f0c873;font:600 3rem/1 Georgia,serif}
 .patternModelActions{display:flex;align-items:end;gap:.55rem;flex-wrap:wrap;margin:1rem 0;padding:1rem;border-radius:14px;background:#dbe8e2}
 .patternHistory{display:inline-flex;gap:.35rem;padding:.2rem;border:1px solid #aac0b7;border-radius:10px;background:#f7faf8}.patternHistory button{min-width:72px}
-.patternModelStudio label{display:grid;gap:.3rem;font-size:.78rem;font-weight:800}
-.patternModelStudio input,.patternModelStudio select,.patternModelStudio textarea{min-height:44px;border:1px solid #8fa69d;border-radius:8px;background:#fff;color:#173f36;padding:.55rem;font:16px/1.3 inherit}
+.patternModelStudio label{min-width:0;display:grid;gap:.3rem;font-size:.78rem;font-weight:800}
+.patternModelStudio input,.patternModelStudio select,.patternModelStudio textarea{width:100%;min-width:0;max-width:100%;min-height:44px;border:1px solid #8fa69d;border-radius:8px;background:#fff;color:#173f36;padding:.55rem;font-family:inherit;font-size:16px;line-height:1.3}
 .patternModelStudio button{min-height:44px;border:1px solid #075044;border-radius:8px;background:#fff;color:#075044;padding:.6rem .8rem;font-weight:800;cursor:pointer}
 .patternModelStudio button:disabled{opacity:.55;cursor:not-allowed}
 .patternModelLayout{display:grid;grid-template-columns:280px minmax(0,1fr);gap:.75rem}

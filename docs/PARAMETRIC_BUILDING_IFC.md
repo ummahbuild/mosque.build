@@ -2,6 +2,8 @@
 
 Status: `executable`. Entry point: `/design#building-geometry`. Introduced 2026-09-21.
 
+See the [built mosque references and component extension](MOSQUE_PRECEDENTS_COMPONENTS.md) for the 2026-12-12 source library, component controls, pierced plates and hosted roof lights.
+
 ## User workflow
 
 1. Choose a hall, courtyard, veranda or central-volume starting point. The six presets share IDs with the existing mosque template catalog. Its **Edit building geometry** link carries the selection into the dimension editor.
@@ -19,7 +21,7 @@ Status: `executable`. Entry point: `/design#building-geometry`. Introduced 2026-
 - Walls, slabs, columns, arches and pitched roofs are extruded polygon profiles. Walls contain real gaps for openings; opening elements retain host IDs.
 - Dome: closed oriented faceted shell, shared vertices, inner and outer surfaces, springing annulus. Roof deck has a matching aperture. Shell thickness is a geometric parameter, not an engineered specification or a constant normal-thickness claim.
 - Pitched roofs include gable infill. Courtyard and arrival slabs are separate objects. Arcades have columns, curved arch bands and spandrels; profiles are original schematic geometry, not measured heritage reproductions.
-- IFC writer: `apps/web/lib/building-ifc.ts`. IFC4 STEP includes SI units, project/site/building/storey, containment, `IfcWall`, `IfcSlab`, `IfcRoof`, `IfcColumn`, `IfcBeam`, `IfcOpeningElement`, void relationships, stable study IDs and custom study properties.
+- IFC writer: `apps/web/lib/building-ifc.ts`. IFC4 STEP includes SI units, project/site/building/storey, containment, `IfcWall`, `IfcSlab`, `IfcRoof`, `IfcColumn`, `IfcBeam`, `IfcPlate`, `IfcOpeningElement`, void relationships, stable study IDs and custom study properties.
 - Extrusions export as `IfcExtrudedAreaSolid`; dome surfaces export as `IfcFacetedBrep`. Do not advertise a certified model-view definition, native RVT/RFA export, BIM authoring round-trip, or Revit compatibility certification.
 - IDs are stable for revisions of this local study. Federating multiple independent projects requires a future project namespace; current IDs must not be assumed globally unique across separately created studies.
 - Browser-only storage; this feature introduces no server project data or remote writes. RLS remains required before introducing shared project persistence.

@@ -16,7 +16,7 @@ This is the contributor-facing map of the implemented web surface. It describes 
 | Route | Included areas |
 |---|---|
 | `/design` | Architecture priorities, templates, site/qibla/context studies, land cost, structure, climate, access, solar, energy, wudu, women’s space, integrated space planning, floor plans, openings, roofs, domes, systems, interiors, ornament, daylight, occupancy, cost control, model authoring, 3D inspection, and model quality |
-| `/patterns` | Architecture lineages, precedent comparison, Islamic architecture principles, sourced pattern gallery, editable geometry, model placement, and material assemblies |
+| `/patterns` | Searchable built mosque references with original component previews and review-to-design handoff, architecture lineages, precedent comparison, Islamic architecture principles, sourced pattern gallery, editable geometry, model placement, and material assemblies |
 | `/permits` | Jurisdiction selection, likely permit pathways, authority sources, freshness, applicability boundaries, and verification prompts |
 | `/funding` | Jurisdiction-linked charity, fundraising, reserve, and waqf starting points with legal, governance, and Shariah review boundaries |
 | `/marketplace` | Needs planning, sourced candidate research, procurement controls, integrity checks, and quote comparison |
