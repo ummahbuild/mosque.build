@@ -1,6 +1,6 @@
 import records from "../data/mosque-precedents.json";
 import images from "../data/architecture-image-references.json";
-import {applyBuildingPreset,buildingPresets,buildingErrors,defaultBuildingComponents,componentLabels,type BuildingParameters,type BuildingComponents} from "./parametric-building";
+import {applyBuildingPreset,buildingPresets,buildingErrors,defaultBuildingComponents,componentLabels,arcadeLabels,type BuildingParameters,type BuildingComponents} from "./parametric-building";
 export const mosquePrecedents=records;
 export type MosquePrecedent=typeof records[number];
 export function precedentImage(id:string){const p=records.find(r=>r.id===id);return p?.imageLineageId?images.find(i=>i.lineageId===p.imageLineageId):undefined;}
@@ -20,5 +20,5 @@ export function applyMosquePrecedent(parameters:BuildingParameters,id:string):Bu
 }
 export function componentChangeSummary(before:BuildingParameters,after:BuildingParameters){
   const a=before.components??defaultBuildingComponents(before.presetId),b=after.components??defaultBuildingComponents(after.presetId);
-  return [before.presetId!==after.presetId?`Starting point: ${buildingPresets.find(p=>p.id===after.presetId)?.name??after.presetId}`:"",before.roof!==after.roof?`Roof: ${before.roof} → ${after.roof}`:"",before.arcade!==after.arcade?`Arrival arcade: ${after.arcade?"on":"off"}`:"",...Object.keys(b).filter(key=>a[key as keyof BuildingComponents]!==b[key as keyof BuildingComponents]).map(key=>`${componentLabels[key as keyof typeof componentLabels]??({columnProfile:"Column section",archProfile:"Arcade profile",screenPattern:"Screen pattern"} as Record<string,string>)[key]}: ${a[key as keyof BuildingComponents]} → ${b[key as keyof BuildingComponents]}`)].filter(Boolean);
+  return [before.presetId!==after.presetId?`Starting point: ${buildingPresets.find(p=>p.id===after.presetId)?.name??after.presetId}`:"",before.roof!==after.roof?`Roof: ${before.roof} → ${after.roof}`:"",before.arcade!==after.arcade?`Arrival arcade: ${after.arcade?"on":"off"}`:"",...Object.keys({...a,...b}).filter(key=>a[key as keyof BuildingComponents]!==b[key as keyof BuildingComponents]).map(key=>`${componentLabels[key as keyof typeof componentLabels]??arcadeLabels[key as keyof typeof arcadeLabels]??({columnProfile:"Column section",archProfile:"Arcade profile",screenPattern:"Screen pattern"} as Record<string,string>)[key]}: ${a[key as keyof BuildingComponents]??"automatic"} → ${b[key as keyof BuildingComponents]??"automatic"}`)].filter(Boolean);
 }
