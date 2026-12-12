@@ -212,3 +212,9 @@ Observed 2026-09-10. These are product-design references, not licenses to copy u
 - Graphisoft, [Hotlinked Modules](https://help.graphisoft.com/AC/18/INT/AC18Help/05_Collaboration/05_Collaboration-64.htm) — reusable and updateable repeated modules; official documentation; confidence `high`.
 - Graphisoft, [Renovation](https://help.graphisoft.com/AC/26/INT/_AC26_Help/050_ViewsVB/050_ViewsVB-119.htm) — element renovation states and view filters; official documentation; confidence `high`.
 - buildingSMART, [IFC 4.3 documentation](https://standards.buildingsmart.org/IFC/RELEASE/IFC4_3/HTML/content/introduction.htm) — open BIM exchange scope and definitions; official standard documentation; rights per buildingSMART publication terms; confidence `high`.
+
+## 2026-12-12 implementation increment
+
+The [100-item architecture drawing and opening batch](ARCHITECTURE_DRAWINGS_100_2026_12_12.md) advances hosted openings, associative property editing, plan/wall-elevation projection, measured-scale SVG handoff and the committed Three.js view. Windows and passages use the existing preview/commit and undo/redo boundaries; cut-wall panels remain renderer-neutral. Local model schema and project-package compatibility are retained.
+
+This is an executable conceptual authoring increment. It does not complete the whole plan, issue #74, exact-solid geometry, surveyed/as-existing claims, multi-storey BIM, full building elevations, sections, PDF publication or professional approval gates. Follow-up priorities and validation limits are recorded in the linked delivery ledger.

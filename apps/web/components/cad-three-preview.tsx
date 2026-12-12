@@ -9,6 +9,7 @@ export function CadThreePreview() {
   const [doc, setDoc] = useState<CadDocument | null>(null);
   const [message, setMessage] = useState("Preparing model view…");
   const [retry, setRetry] = useState(0);
+  const [view,setView]=useState("perspective"),[phase,setPhase]=useState<"all"|"existing"|"new"|"temporary"|"demolish">("all"),[wireframe,setWireframe]=useState(false),[showOpenings,setShowOpenings]=useState(true),[grid,setGrid]=useState(false),[selectedId,setSelectedId]=useState("");
   useEffect(() => {
     let previous: string | null | undefined;
     const read = () => {
@@ -44,16 +45,18 @@ export function CadThreePreview() {
         if (stopped) return;
         const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(46, 1, .1, 20000);
         const renderer = new THREE.WebGLRenderer({ antialias: true });
-        cleanups.push(() => { renderer.dispose(); renderer.domElement.remove(); });
+        cleanups.push(() => { renderer.dispose(); renderer.forceContextLoss(); renderer.domElement.remove(); });
         const controls = new OrbitControls(camera, renderer.domElement);
         cleanups.push(() => controls.dispose());
-        const group = buildCadThreeGroup(doc);
+        const group = buildCadThreeGroup(doc,{phase,wireframe,showOpenings,selectedId});
         cleanups.push(() => disposeCadThreeGroup(group));
+        if(!group.children.length){setMessage("No geometry matches this phase. Choose All phases to return to the full model.");dispose();return;}
         const bounds = new THREE.Box3().setFromObject(group), center = bounds.getCenter(new THREE.Vector3());
         const size = bounds.getSize(new THREE.Vector3());
         const radius = Math.max(size.x, size.y, size.z, 2);
         scene.background = new THREE.Color(0xf4f0e4);
         scene.add(new THREE.HemisphereLight(0xffffff, 0x355048, 2), group);
+        if(grid){const helper=new THREE.GridHelper(Math.max(10,Math.ceil(radius*1.5)),20,0x72897a,0xc4cec6);helper.position.set(center.x,doc.level.elevationM-.01,center.z);scene.add(helper);cleanups.push(()=>{helper.geometry.dispose();for(const material of(Array.isArray(helper.material)?helper.material:[helper.material]))material.dispose();});}
         renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
         container.replaceChildren(renderer.domElement);
         renderer.domElement.tabIndex = 0;
@@ -68,7 +71,10 @@ export function CadThreePreview() {
           camera.aspect = w / h;
           const distance = radius * 1.8 / Math.min(camera.aspect, 1);
           if (!fitted) {
-            camera.position.copy(center).add(new THREE.Vector3(distance, distance * .75, distance));
+            const directions:Record<string,[number,number,number]>={perspective:[1,.75,1],front:[0,0,1],back:[0,0,-1],left:[-1,0,0],right:[1,0,0],top:[0,1,0]};
+            const direction=directions[view]??directions.perspective;
+            camera.up.set(0,view==="top"?0:1,view==="top"?-1:0);
+            camera.position.copy(center).add(new THREE.Vector3(...direction).normalize().multiplyScalar(distance));
             fitted = true;
           }
           camera.updateProjectionMatrix();
@@ -93,6 +99,8 @@ export function CadThreePreview() {
       }
     })();
     return () => { stopped = true; dispose(); };
-  }, [doc, retry]);
-  return <section className="cadThree" aria-labelledby="cad-three-title"><header><h3 id="cad-three-title">Committed three-dimensional model</h3><p role="status" aria-live="polite">{message}</p>{doc && doc.walls.length > 0 && <button type="button" onClick={() => setRetry(value => value + 1)}>Reset / retry model view</button>}</header><div ref={ref}/><footer>Proxy solids show semantic placement. They do not provide construction geometry, clash results, material performance or professional approval.</footer></section>;
+  }, [doc, retry,view,phase,wireframe,showOpenings,grid,selectedId]);
+  return <section className="cadThree" aria-labelledby="cad-three-title"><header><h3 id="cad-three-title">Committed three-dimensional model</h3><p role="status" aria-live="polite">{message}</p>{doc && doc.walls.length > 0 && <button type="button" onClick={() => setRetry(value => value + 1)}>Reset / retry model view</button>}</header>
+  <div className="cadThreeControls"><label>Model camera<select value={view} onChange={e=>setView(e.target.value)}>{["perspective","top","front","back","left","right"].map(value=><option value={value} key={value}>{value}</option>)}</select></label><label>Model phase<select value={phase} onChange={e=>setPhase(e.target.value as typeof phase)}>{["all","existing","new","temporary","demolish"].map(value=><option key={value} value={value}>{value==="all"?"All phases":value}</option>)}</select></label><label>Highlight element<select value={doc&&[...doc.walls,...doc.openings].some(e=>e.id===selectedId)?selectedId:""} onChange={e=>setSelectedId(e.target.value)}><option value="">No highlight</option>{doc&&[...doc.walls,...doc.openings].map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></label><label><input type="checkbox" checked={wireframe} onChange={e=>setWireframe(e.target.checked)}/>Wireframe</label><label><input type="checkbox" checked={showOpenings} onChange={e=>setShowOpenings(e.target.checked)}/>Opening markers</label><label><input type="checkbox" checked={grid} onChange={e=>setGrid(e.target.checked)}/>Reference grid</label><button disabled={!doc||![...doc.walls,...doc.openings].some(item=>item.id===selectedId)} onClick={()=>{dispatchEvent(new CustomEvent("mosque-build:cad-edit-element",{detail:{id:selectedId}}));document.getElementById("cad-title")?.scrollIntoView({block:"start"});}}>Edit highlighted element</button></div>
+  <div className="cadThreeCanvas" ref={ref}/><footer>Wall panels show conceptual opening cutouts. Door, window and passage markers are placement proxies. Joints, frames, lintels and finishes are excluded; no structural, code or fabrication approval is implied. Camera directions follow model axes, not surveyed compass bearings. The reference grid is not a slab.</footer></section>;
 }
