@@ -1,7 +1,8 @@
 /** Renderer-neutral component choices. Dimensions are design inputs, never monument measurements. */
 export type BuildingComponents = {
   courtDepthM:number; porticoDepthM:number; columnRows:number; columnRadiusM:number;
-  columnProfile:"round"|"octagonal"|"square"; archProfile:"segmental"|"pointed"|"lintel";
+  columnProfile:"round"|"octagonal"|"square"; archProfile:"segmental"|"pointed"|"lintel"|"circular-segment"|"two-centred";
+  archRiseRatio?:number; archSpringM?:number; archBandM?:number;
   screenPattern:"none"|"square"|"diamond"; screenCells:number;
   roofLightRows:number; roofLightRadiusM:number;
 };
@@ -10,19 +11,24 @@ export const componentLabels:Record<keyof typeof componentLimits,string>={courtD
 export function defaultBuildingComponents(presetId:string):BuildingComponents {
   return {courtDepthM:["maghrebi-court","mughal-garden-court"].includes(presetId)?8:0,porticoDepthM:3.8,columnRows:["community-hypostyle","maghrebi-court"].includes(presetId)?2:0,columnRadiusM:.22,columnProfile:"round",archProfile:"segmental",screenPattern:"none",screenCells:4,roofLightRows:0,roofLightRadiusM:.3};
 }
+export const arcadeLimits={archRiseRatio:[.15,2,.05],archSpringM:[2,4,.1],archBandM:[.08,.4,.01]} as const;
+export const arcadeLabels={archRiseRatio:"Rise / half-span ratio",archSpringM:"Springing height (m)",archBandM:"Band edge offset (m)"};
+export const isCircularArcade=(c:BuildingComponents)=>c.archProfile==="circular-segment"||c.archProfile==="two-centred";
 export function componentErrors(value:unknown):string[] {
   if(!value||typeof value!=="object"||Array.isArray(value))return ["Component settings must be an object."];
   const c=value as BuildingComponents,errors:string[]=[];
   for(const [key,[min,max]] of Object.entries(componentLimits)){const n=c[key as keyof typeof componentLimits];if(typeof n!=="number"||!Number.isFinite(n)||n<min||n>max)errors.push(`${componentLabels[key as keyof typeof componentLimits]}: enter a value from ${min} to ${max}.`);}
   for(const key of ["columnRows","screenCells","roofLightRows"] as const)if(!Number.isInteger(c[key]))errors.push(`${componentLabels[key]} must be a whole number.`);
   if(!["round","octagonal","square"].includes(c.columnProfile))errors.push("Choose a supported column section.");
-  if(!["segmental","pointed","lintel"].includes(c.archProfile))errors.push("Choose a supported arcade profile.");
+  if(!["segmental","pointed","lintel","circular-segment","two-centred"].includes(c.archProfile))errors.push("Choose a supported arcade profile.");
   if(!["none","square","diamond"].includes(c.screenPattern))errors.push("Choose a supported screen pattern.");
   if(typeof c.courtDepthM==="number"&&c.courtDepthM>0&&c.courtDepthM<2)errors.push("Use zero for no courtyard, or a courtyard depth of at least 2 m.");
+  for(const [key,[min,max]] of Object.entries(arcadeLimits)){const n=c[key as keyof typeof arcadeLimits];if(n!==undefined&&(typeof n!=="number"||!Number.isFinite(n)||n<min||n>max))errors.push(`${arcadeLabels[key as keyof typeof arcadeLimits]}: enter a value from ${min} to ${max}.`);}
+  if(isCircularArcade(c)){const ratio=c.archRiseRatio??(c.archProfile==="two-centred"?1.2:.3);if(c.archProfile==="circular-segment"&&ratio>1)errors.push("A circular segment needs a rise / half-span ratio of 1 or less.");if(c.archProfile==="two-centred"&&ratio<=1)errors.push("A pointed two-centred arch needs a rise / half-span ratio greater than 1.");}
   return errors;
 }
 export function cleanBuildingComponents(value:BuildingComponents):BuildingComponents {
-  return Object.fromEntries(Object.keys(defaultBuildingComponents("")).map(key=>[key,value[key as keyof BuildingComponents]])) as BuildingComponents;
+  return Object.fromEntries([...Object.keys(defaultBuildingComponents("")),...Object.keys(arcadeLimits).filter(key=>value[key as keyof BuildingComponents]!==undefined)].map(key=>[key,value[key as keyof BuildingComponents]])) as BuildingComponents;
 }
 export const componentRecipes=[
   {id:"column-field",name:"Hypostyle column field",description:"Two editable rows inside the hall; coordinate every column with prayer rows and sightlines.",patch:{columnRows:2,columnProfile:"round"}},
@@ -96,6 +102,11 @@ export function buildingErrors(value:unknown):string[] {
       if(blocked)errors.push("A column obstructs a roof-light opening. Change the column grid, roof-light grid or radii before applying.");
     }
   }
+  if(p.arcade&&c&&componentErrors(c).length===0&&isCircularArcade(c)&&[p.widthM,p.bays,p.heightM].every(Number.isFinite)){
+    const bay=(p.widthM-.6)/p.bays,band=c.archBandM??.2,a=bay/2-band,rise=a*(c.archRiseRatio??(c.archProfile==="two-centred"?1.2:.3));
+    if(a<.1)errors.push("The arch band leaves too little clear span. Reduce its offset or use fewer bays.");
+    if((c.archSpringM??2.3)+rise+band>p.heightM-.05)errors.push("The arch crown does not fit below the roof. Lower springing or rise, add bays, or raise the wall height.");
+  }
   if(p.precedentId!==undefined&&(typeof p.precedentId!=="string"||!/^[a-z0-9-]{1,80}$/.test(p.precedentId)))errors.push("Invalid precedent reference.");
   return errors;
 }
@@ -119,6 +130,34 @@ const rect=(w:number,d:number):Point2[]=>[[0,0],[w,0],[w,d],[0,d]];
 const extrusion=(profile:Point2[],depth:number,origin:Point3,axis:Extrusion["axis"]="z",holes:Point2[][]=[]):Extrusion=>({kind:"extrusion",profile,holes,origin,axis,depth});
 const box=(x:number,y:number,z:number,w:number,d:number,h:number)=>extrusion(rect(w,d),h,[x,y,z]);
 const circle=(r:number,cx=0,cy=0):Point2[]=>Array.from({length:48},(_,i)=>[cx+r*Math.cos(i*Math.PI/24),cy+r*Math.sin(i*Math.PI/24)]);
+
+/** Circular arcs sampled to at most 2 mm chord deviation, in metres. No structural inference. */
+export function circularArchCurve(profile:"circular-segment"|"two-centred",a:number,rise:number):Point2[]{
+  if(!Number.isFinite(a)||!Number.isFinite(rise)||a<=0||rise<=0||a>60||rise>120||!["circular-segment","two-centred"].includes(profile)||profile==="circular-segment"&&rise>a||profile==="two-centred"&&rise<=a)throw new Error("Invalid circular arch proportions.");
+  const sample=(radius:number,start:number,end:number,cx:number,cy:number)=>{
+    const maxAngle=2*Math.acos(Math.max(-1,Math.min(1,1-.002/radius))),count=Math.max(4,Math.ceil(Math.abs(end-start)/maxAngle));
+    if(count>2048)throw new Error("Arch sampling limit exceeded.");
+    return Array.from({length:count+1},(_,i)=>{const angle=start+(end-start)*i/count;return [cx+radius*Math.cos(angle),cy+radius*Math.sin(angle)] as Point2;});
+  };
+  let points:Point2[];
+  if(profile==="circular-segment"){
+    const radius=(a*a+rise*rise)/(2*rise),cy=rise-radius,start=Math.atan2(-cy,a);
+    // Split at the crown so the exact rise is always represented.
+    const right=sample(radius,start,Math.PI/2,0,cy);points=[...right,...right.slice(0,-1).toReversed().map(([x,y])=>[-x,y] as Point2)];
+  }else{
+    const radius=(a*a+rise*rise)/(2*a),center=radius-a;
+    const right=sample(radius,0,Math.atan2(rise,center),-center,0);points=[...right,...right.slice(0,-1).toReversed().map(([x,y])=>[-x,y] as Point2)];
+  }
+  points[0]=[a,0];points[points.length-1]=[-a,0];points[(points.length-1)/2]=[0,rise];return points;
+}
+export function arcadeGeometry(p:BuildingParameters){
+  const c=p.components??defaultBuildingComponents(p.presetId),precise=isCircularArcade(c),bay=(p.widthM-.6)/p.bays,band=precise?(c.archBandM??.2):.2,spring=precise?(c.archSpringM??2.3):2.3,a=bay/2-band;
+  const rise=precise?a*(c.archRiseRatio??(c.archProfile==="two-centred"?1.2:.3)):c.archProfile==="lintel"?0:c.archProfile==="pointed"?Math.min(a,p.heightM-spring-.3):Math.min(a,.65);
+  let outer:Point2[]=[],inner:Point2[]=[];
+  if(precise){inner=circularArchCurve(c.archProfile as "circular-segment"|"two-centred",a,rise);outer=circularArchCurve(c.archProfile as "circular-segment"|"two-centred",a+band,rise+band);}
+  else for(let j=0;j<=24;j++){const angle=j/24*Math.PI,shape=c.archProfile==="lintel"?1:c.archProfile==="pointed"?1-Math.abs(Math.cos(angle)):Math.sin(angle);outer.push([(a+band)*Math.cos(angle),(rise+band)*shape]);inner.push([a*Math.cos(angle),rise*shape]);}
+  return {bay,band,spring,a,rise,outer,inner,profile:[...outer,...inner.toReversed()],precise};
+}
 
 /** Closed shell with shared vertices, outward winding and a sealed springing annulus. */
 export function domeShell(radius:number,rise:number,thickness:number,origin:Point3):FacetedSolid {
@@ -189,17 +228,14 @@ export function createBuilding(p:BuildingParameters):BuildingModel {
   const columnProfile=c.columnProfile==="square"?rect(c.columnRadiusM*2,c.columnRadiusM*2).map(([x,y])=>[x-c.columnRadiusM,y-c.columnRadiusM] as Point2):c.columnProfile==="octagonal"?Array.from({length:8},(_,i)=>[c.columnRadiusM*Math.cos(i*Math.PI/4),c.columnRadiusM*Math.sin(i*Math.PI/4)] as Point2):circle(c.columnRadiusM);
   for(let row=1;row<=c.columnRows;row++)for(let col=1;col<p.bays;col++)add(`hall-column-${row}-${col}`,`Hall column ${row}.${col} · ${c.columnProfile}`,"IfcColumn","column",[extrusion(columnProfile,h,[w*col/p.bays,d*row/(c.columnRows+1),0])]);
   if(p.arcade) {
-    const front=d+c.porticoDepthM-.3,bay=(w-.6)/p.bays,colR=.2,spring=2.3;
+    const front=d+c.porticoDepthM-.3,colR=.2,{bay,spring,outer,profile:archProfile}=arcadeGeometry(p);
     add("portico-floor","Covered arrival floor","IfcSlab","floor",[box(0,d,-s,w,c.porticoDepthM,s)]);
     add("portico-roof","Covered arrival roof","IfcSlab","roof",[box(0,d,h,w,c.porticoDepthM,s)]);
     for(let i=0;i<=p.bays;i++) add(`portico-column-${i}`,`Portico column ${i+1}`,"IfcColumn","column",[extrusion(circle(colR),spring,[.3+i*bay,front,0])]);
     for(let i=0;i<p.bays;i++) {
-      const radius=bay/2-.2,archRise=Math.min(radius,.65),outer:Point2[]=[],inner:Point2[]=[];
-      const rise=c.archProfile==="lintel"?0:c.archProfile==="pointed"?Math.min(radius, h-spring-.3):archRise;
-      for(let j=0;j<=24;j++) {const a=j/24*Math.PI,shape=c.archProfile==="lintel"?1:c.archProfile==="pointed"?1-Math.abs(Math.cos(a)):Math.sin(a);outer.push([(radius+.2)*Math.cos(a),(rise+.2)*shape]);inner.push([radius*Math.cos(a),rise*shape]);}
-      add(`portico-arch-${i}`,`Portico arch ${i+1}`,"IfcBeam","arch",[extrusion([...outer,...inner.toReversed()],.4,[.3+(i+.5)*bay,front+.2,spring],"negative-y")]);
+      add(`portico-arch-${i}`,`Portico arch ${i+1}`,"IfcBeam","arch",[extrusion(archProfile,.4,[.3+(i+.5)*bay,front+.2,spring],"negative-y")]);
       // Spandrel carries the arcade to the roof datum without claiming a structural system.
-      const top=h-spring,profile:Point2[]=[[-radius-.2,top],...outer.toReversed(),[radius+.2,top]];
+      const top=h-spring,profile:Point2[]=[[-bay/2,top],...outer.toReversed(),[bay/2,top]];
       // Remove duplicate endpoints before export (zero-length IFC edges are invalid).
       const clean=profile.filter((pt,index)=>!index||Math.hypot(pt[0]-profile[index-1][0],pt[1]-profile[index-1][1])>1e-8);
       add(`portico-spandrel-${i}`,`Portico spandrel ${i+1}`,"IfcWall","wall",[extrusion(clean,.3,[.3+(i+.5)*bay,front+.15,spring],"negative-y")]);

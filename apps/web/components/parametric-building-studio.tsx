@@ -9,6 +9,7 @@ import references from "@/data/architecture-image-references.json";
 import {MosquePrecedentLibrary} from "./mosque-precedent-library";
 import {BuildingComponentEditor} from "./building-component-editor";
 import {mosquePrecedents,precedentImage,applyMosquePrecedent,componentChangeSummary} from "@/lib/mosque-precedents";
+import {BuildingPrecisionPanel} from "./building-precision-panel";
 import {ParametricBuildingView} from "./parametric-building-view";
 import "./parametric-building-studio.css";
 
@@ -65,6 +66,7 @@ export function ParametricBuildingStudio() {
       <ParametricBuildingView model={model} selected={selected} onSelect={setSelected}/>
       <label>Inspect an element<select value={element?.id??""} onChange={e=>setSelected(e.target.value)}>{!element?<option value="">Select an element</option>:null}{model.elements.map(e=><option key={e.id} value={e.id}>{e.name}</option>)}</select></label>
       {element?<p className="buildingElement"><b>{element.name}</b> · {element.ifcClass} · {element.solids.length} {element.role==="opening"?"opening volume(s)":"solid(s)"}{element.hostId?` · Hosted by ${element.hostId}`:""}</p>:null}
+      <BuildingPrecisionPanel model={model} selected={selected} onSelect={setSelected}/>
       <div className="buildingActions"><button type="button" disabled={!ready||dirty} onClick={save}>Save building study</button><button type="button" onClick={()=>{try{download("mosque-build-study.ifc","application/x-step",exportBuildingIfc(model));setStatus("IFC4 exported. Check geometry and categories in your target BIM application.");}catch{setStatus("IFC export failed. Export the editable study and try again.");}}}>Export IFC4</button><button type="button" onClick={()=>download("mosque-build-building.json","application/json",JSON.stringify(parameters,null,2))}>Export editable study</button></div>
       {dirty?<p>Apply your changes before saving. Exports contain the currently displayed model.</p>:null}
       <button type="button" disabled={!ready||dirty} onClick={seedFloor}>Start a floor plan from this building</button><p className="buildingHint">Copies hall, arrival, court and wall openings into an empty floor-plan workspace only. Columns, screens and roof openings remain in this building study. Existing rooms are preserved. This creates a starting layout; the two editors remain independent afterward.</p>

@@ -1,5 +1,10 @@
 # What to build next
 
+## Latest executable slice: arch geometry and component measurements
+
+[Architecture precision](ARCHITECTURE_PRECISION.md) adds circular segment/two-centred profiles, editable proportions, roof-fit checks, dimensioned bay elevations and mesh-consistent solid/void schedules. Next: constant-normal bands, explicit bearings, calibrated source drawings and coordinated material measurement rules. These outputs remain conceptual geometry.
+
+
 ## Latest executable slice: built mosque references and components
 
 The [reference and component workflow](MOSQUE_PRECEDENTS_COMPONENTS.md) connects ten source-backed mosque records to reviewable building studies, configurable courts/columns/arcades, pierced side-window screens and hosted roof-light voids. Next depth: rights-cleared calibrated drawings, four-iwan topology, explicit dome supports, timber assemblies and coordinated room edits. These remain specified work; generic reference recipes are not measured monument replicas.
