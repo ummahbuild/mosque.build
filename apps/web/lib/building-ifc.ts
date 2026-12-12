@@ -25,8 +25,8 @@ export function exportBuildingIfc(model:BuildingModel):string {
   const guid=(id:string)=>ifcText(buildingIfcGuid(`mosque.build:parametric:${id}`));
   const point=(p:number[])=>add(`IFCCARTESIANPOINT((${p.map(real).join(",")}))`);
   const direction=(p:number[])=>add(`IFCDIRECTION((${p.map(real).join(",")}))`);
-  const z=direction([0,0,1]),x=direction([1,0,0]),negativeY=direction([0,-1,0]);
-  const axis=(origin:Point3,vertical=z)=>add(`IFCAXIS2PLACEMENT3D(${point(origin)},${vertical},${x})`);
+  const z=direction([0,0,1]),x=direction([1,0,0]),yAxis=direction([0,1,0]),negativeY=direction([0,-1,0]);
+  const axis=(origin:Point3,vertical=z,horizontal=x)=>add(`IFCAXIS2PLACEMENT3D(${point(origin)},${vertical},${horizontal})`);
   const zero=axis([0,0,0]);
   const context=add(`IFCGEOMETRICREPRESENTATIONCONTEXT($,'Model',3,0.000001,${zero},$)`);
   const units=add(`IFCUNITASSIGNMENT((${add("IFCSIUNIT(*,.LENGTHUNIT.,$,.METRE.)")},${add("IFCSIUNIT(*,.AREAUNIT.,$,.SQUARE_METRE.)")},${add("IFCSIUNIT(*,.VOLUMEUNIT.,$,.CUBIC_METRE.)")}))`);
@@ -43,7 +43,7 @@ export function exportBuildingIfc(model:BuildingModel):string {
       const outer=loop(geometry.profile),profile=geometry.holes.length
         ?add(`IFCARBITRARYPROFILEDEFWITHVOIDS(.AREA.,$,${outer},(${geometry.holes.map(loop).join(",")}))`)
         :add(`IFCARBITRARYCLOSEDPROFILEDEF(.AREA.,$,${outer})`);
-      return add(`IFCEXTRUDEDAREASOLID(${profile},${axis(geometry.origin,geometry.axis==="z"?z:negativeY)},${z},${real(geometry.depth)})`);
+      return add(`IFCEXTRUDEDAREASOLID(${profile},${axis(geometry.origin,geometry.axis==="z"?z:geometry.axis==="x"?x:negativeY,geometry.axis==="x"?yAxis:x)},${z},${real(geometry.depth)})`);
     }
     const vertices=geometry.vertices.map(point);
     const faces=geometry.faces.map(face=>{
@@ -63,6 +63,8 @@ export function exportBuildingIfc(model:BuildingModel):string {
     const props=[
       ["ElementId",element.id],["TemplateId",model.parameters.presetId],["DesignStatus","Conceptual; qualified design review required"],
       ["GeometryBasis","User-entered metres; no dimensions inferred from photographs"],
+      ["PrecedentId",model.parameters.precedentId||"None linked"],
+      ["ComponentBasis","Original conceptual components; no monument replication or engineering approval"],
     ].map(([name,value])=>add(`IFCPROPERTYSINGLEVALUE(${ifcText(name)},$,IFCLABEL(${ifcText(value)}),$)`));
     const pset=add(`IFCPROPERTYSET(${guid(`properties:${element.id}`)},$,'MosqueBuild_Study',$,(${props.join(",")}))`);
     add(`IFCRELDEFINESBYPROPERTIES(${guid(`definition:${element.id}`)},$,$,$,(${ref}),${pset})`);

@@ -1,0 +1,331 @@
+[
+  {
+    "id": "kairouan",
+    "name": "Great Mosque of Kairouan",
+    "place": "Kairouan",
+    "country": "Tunisia",
+    "typology": "Hypostyle + courtyard",
+    "imageLineageId": "maghrebi-kairouan-court",
+    "source": {
+      "url": "https://whc.unesco.org/en/list/0499/",
+      "title": "UNESCO — Kairouan",
+      "observedAt": "2026-12-12",
+      "confidence": "source_backed",
+      "reviewStatus": "editorial_review_pending",
+      "rights": "Original mosque.build summary. Source text and photographs are not reproduced; image rights are recorded separately."
+    },
+    "facts": "A hypostyle prayer hall faces a large courtyard edged by porticoes. UNESCO describes the hall’s repeated column-supported naves and the square minaret at the courtyard end.",
+    "designLessons": [
+      "Study the hall, courtyard and covered transition together.",
+      "Use the column grid as a coordination input for prayer rows, rather than a surface motif."
+    ],
+    "reviewQuestions": [
+      "Where do daily and Friday arrivals diverge?",
+      "Which columns interrupt sightlines or accessible circulation?",
+      "How will the courtyard drain and remain usable in the local climate?"
+    ],
+    "presetId": "maghrebi-court",
+    "componentPatch": {
+      "courtDepthM": 8,
+      "columnRows": 3,
+      "archProfile": "segmental"
+    },
+    "modelScope": "Builds a generic column hall, open court and entrance arcade. Monument proportions, historic columns and minaret are not reconstructed."
+  },
+  {
+    "id": "isfahan-jameh",
+    "name": "Jameh Mosque of Isfahan",
+    "place": "Isfahan",
+    "country": "Iran",
+    "typology": "Four-iwan courtyard",
+    "imageLineageId": "four-iwan-courtyard",
+    "source": {
+      "url": "https://whc.unesco.org/en/list/1397",
+      "title": "UNESCO — Masjed-e Jāmé of Isfahan",
+      "observedAt": "2026-12-12",
+      "confidence": "source_backed",
+      "reviewStatus": "editorial_review_pending",
+      "rights": "Original mosque.build summary. Source text and photographs are not reproduced; image rights are recorded separately."
+    },
+    "facts": "The mosque records successive architectural transformations and a four-iwan courtyard arrangement. UNESCO identifies its domed construction and courtyard typology as significant architectural contributions.",
+    "designLessons": [
+      "Read the court as a network of unequal thresholds, not four interchangeable façades.",
+      "Distinguish historical layers before borrowing an element."
+    ],
+    "reviewQuestions": [
+      "Which court edge leads to the prayer hall?",
+      "What seasonal conditions must the covered thresholds serve?",
+      "Which documented phase is being studied?"
+    ],
+    "presetId": "maghrebi-court",
+    "componentPatch": {
+      "courtDepthM": 12,
+      "columnRows": 0,
+      "archProfile": "pointed"
+    },
+    "modelScope": "Builds an open court and a pointed entrance arcade for comparison. Four iwans, vaults and the historic layered plan are not implemented by this recipe."
+  },
+  {
+    "id": "selimiye",
+    "name": "Selimiye Mosque",
+    "place": "Edirne",
+    "country": "Türkiye",
+    "typology": "Central dome",
+    "imageLineageId": null,
+    "source": {
+      "url": "https://whc.unesco.org/en/decisions/4308",
+      "title": "UNESCO — Selimiye inscription decision",
+      "observedAt": "2026-12-12",
+      "confidence": "source_backed",
+      "reviewStatus": "editorial_review_pending",
+      "rights": "Original mosque.build summary. Source text and photographs are not reproduced; image rights are recorded separately."
+    },
+    "facts": "Sinan’s mosque organizes its principal prayer space beneath a single great dome supported by eight pillars. The complex also includes educational and other community functions.",
+    "designLessons": [
+      "Study visual continuity beneath a central volume.",
+      "Treat the mosque and its social program as an institution with multiple connected uses."
+    ],
+    "reviewQuestions": [
+      "What engineering system carries the roof?",
+      "How do supports affect prayer rows and sightlines?",
+      "Where are learning, gathering and service functions accommodated?"
+    ],
+    "presetId": "ottoman-central",
+    "componentPatch": {
+      "columnRows": 0,
+      "courtDepthM": 0,
+      "screenPattern": "none"
+    },
+    "modelScope": "Builds a generic hollow central dome and roof deck. The eight-pillar support system, pendentives, minarets and historic dimensions are not reconstructed."
+  },
+  {
+    "id": "esrefoglu",
+    "name": "Eşrefoğlu Mosque",
+    "place": "Beyşehir",
+    "country": "Türkiye",
+    "typology": "Timber hypostyle",
+    "imageLineageId": "anatolian-timber-hypostyle",
+    "source": {
+      "url": "https://whc.unesco.org/en/list/1694",
+      "title": "UNESCO — Wooden Hypostyle Mosques of Medieval Anatolia",
+      "observedAt": "2026-12-12",
+      "confidence": "source_backed",
+      "reviewStatus": "editorial_review_pending",
+      "rights": "Original mosque.build summary. Source text and photographs are not reproduced; image rights are recorded separately."
+    },
+    "facts": "Eşrefoğlu belongs to the listed Anatolian group combining masonry outer walls with interior wooden columns, ceilings and roofs. The group is noted for crafted architectural fittings and woodwork.",
+    "designLessons": [
+      "Coordinate a repeated interior support field with the enclosing shell.",
+      "Reserve connection and craft details for a documented fabrication process."
+    ],
+    "reviewQuestions": [
+      "What moisture and fire strategy protects the timber?",
+      "How will members and joints be inspected?",
+      "Which details require a specialist craftsperson?"
+    ],
+    "presetId": "community-hypostyle",
+    "componentPatch": {
+      "columnRows": 3,
+      "columnProfile": "octagonal",
+      "courtDepthM": 0,
+      "archProfile": "lintel"
+    },
+    "modelScope": "Builds an original post-field study with selectable sections. Octagonal study posts are not measured Eşrefoğlu members; timber joints, capitals and ceiling craft are excluded."
+  },
+  {
+    "id": "cordoba",
+    "name": "Mosque–Cathedral of Córdoba",
+    "place": "Córdoba",
+    "country": "Spain",
+    "typology": "Layered hypostyle",
+    "imageLineageId": "andalusi-hypostyle",
+    "source": {
+      "url": "https://whc.unesco.org/en/activities/1319/",
+      "title": "UNESCO Urban Heritage Atlas — Córdoba",
+      "observedAt": "2026-12-12",
+      "confidence": "source_backed",
+      "reviewStatus": "editorial_review_pending",
+      "rights": "Original mosque.build summary. Source text and photographs are not reproduced; image rights are recorded separately."
+    },
+    "facts": "The historic mosque, later transformed into a cathedral, uses a repeated column field and superimposed arches. The courtyard and successive additions are part of its layered history.",
+    "designLessons": [
+      "Separate a repeated structural rhythm from decorative striping.",
+      "Keep later transformations visible in the interpretation of a historic reference."
+    ],
+    "reviewQuestions": [
+      "Which period and building layer does the chosen image show?",
+      "How does repetition affect orientation and visibility?",
+      "What is lost when a historic element is isolated from its context?"
+    ],
+    "presetId": "community-hypostyle",
+    "componentPatch": {
+      "columnRows": 4,
+      "courtDepthM": 8
+    },
+    "modelScope": "Builds a generic repeated column field and court. Double-tier horseshoe arches, reused capitals and the later cathedral are not reconstructed."
+  },
+  {
+    "id": "bagerhat",
+    "name": "Sixty Dome Mosque / Shait-Gumbad",
+    "place": "Bagerhat",
+    "country": "Bangladesh",
+    "typology": "Brick multi-bay",
+    "imageLineageId": "bengal-brick-multibay",
+    "source": {
+      "url": "https://whc.unesco.org/en/list/321",
+      "title": "UNESCO — Historic Mosque City of Bagerhat",
+      "observedAt": "2026-12-12",
+      "confidence": "source_backed",
+      "reviewStatus": "editorial_review_pending",
+      "rights": "Original mosque.build summary. Source text and photographs are not reproduced; image rights are recorded separately."
+    },
+    "facts": "Shait-Gumbad is a major mosque within Bagerhat’s historic brick-built urban ensemble. UNESCO identifies the mosque as a distinctive example of the regional architectural tradition.",
+    "designLessons": [
+      "Study repeated bays as an organizing system before adding roof ornament.",
+      "Treat material durability and moisture exposure as design inputs."
+    ],
+    "reviewQuestions": [
+      "How are roof bays and supports coordinated?",
+      "What is the soil and moisture exposure?",
+      "How will masonry, joints and drainage be maintained?"
+    ],
+    "presetId": "community-hypostyle",
+    "componentPatch": {
+      "columnRows": 4,
+      "archProfile": "pointed",
+      "screenPattern": "square"
+    },
+    "modelScope": "Builds a generic multi-bay hall with pierced side-window panels. The historic multi-dome roof and original window details are not reproduced."
+  },
+  {
+    "id": "djenne",
+    "name": "Great Mosque of Djenné",
+    "place": "Djenné",
+    "country": "Mali",
+    "typology": "Earthen mosque",
+    "imageLineageId": "djenne-earthen-stewardship",
+    "source": {
+      "url": "https://whc.unesco.org/en/urban-heritage-atlas/djenne/",
+      "title": "UNESCO Urban Heritage Atlas — Djenné",
+      "observedAt": "2026-12-12",
+      "confidence": "source_backed",
+      "reviewStatus": "editorial_review_pending",
+      "rights": "Original mosque.build summary. Source text and photographs are not reproduced; image rights are recorded separately."
+    },
+    "facts": "The Great Mosque belongs to a town whose earthen brick buildings are coated with mud plaster. Its recurring communal replastering connects architecture to continuing stewardship.",
+    "designLessons": [
+      "Plan maintenance access and responsibility as part of the building design.",
+      "Study material repairability instead of copying an earthen silhouette onto an unrelated system."
+    ],
+    "reviewQuestions": [
+      "Who is responsible and funded for recurring maintenance?",
+      "How are water exposure and erosion addressed?",
+      "Which local material tests and craft knowledge are needed?"
+    ],
+    "presetId": "community-hypostyle",
+    "componentPatch": {
+      "columnRows": 2,
+      "archProfile": "lintel"
+    },
+    "modelScope": "Builds a generic hall and support grid only. Earthen construction, buttresses, projecting timbers and maintenance capacity are not simulated."
+  },
+  {
+    "id": "male-friday",
+    "name": "Malé Friday Mosque / Hukuru Miskiy",
+    "place": "Malé",
+    "country": "Maldives",
+    "typology": "Coral-stone + timber",
+    "imageLineageId": "maldivian-coral-timber",
+    "source": {
+      "url": "https://whc.unesco.org/en/tentativelists/5812/",
+      "title": "Maldives submission to UNESCO Tentative List — Coral Stone Mosques",
+      "observedAt": "2026-12-12",
+      "confidence": "source_backed",
+      "reviewStatus": "editorial_review_pending",
+      "rights": "Original mosque.build summary. Source text and photographs are not reproduced; image rights are recorded separately."
+    },
+    "facts": "The State Party’s tentative-list submission describes Malé Friday Mosque with a hypostyle arrangement, verandah-like antechambers, coral-stone walls and a timber roof. A tentative-list submission is not World Heritage inscription.",
+    "designLessons": [
+      "Study the sequence between verandah, hall and crafted interior.",
+      "Use historic materials as a research topic, not an instruction to extract them today."
+    ],
+    "reviewQuestions": [
+      "How are rain and sun managed at the threshold?",
+      "Which lawful, durable contemporary materials suit this site?",
+      "Which craft details need measured documentation?"
+    ],
+    "presetId": "swahili-threshold",
+    "componentPatch": {
+      "columnRows": 2,
+      "columnProfile": "square",
+      "porticoDepthM": 5
+    },
+    "modelScope": "Builds a generic pitched hall and deep arrival canopy. The Maldivian multi-tier roof, coral fabric and carving are excluded; no coral extraction is recommended."
+  },
+  {
+    "id": "bait-ur-rouf",
+    "name": "Bait Ur Rouf Mosque",
+    "place": "Dhaka",
+    "country": "Bangladesh",
+    "typology": "Contemporary brick + daylight",
+    "imageLineageId": "pattern-first-contemporary",
+    "source": {
+      "url": "https://the.akdn/en/how-we-work/our-agencies/aga-khan-trust-culture/akaa/bait-ur-rouf-mosque",
+      "title": "Aga Khan Award for Architecture — Bait Ur Rouf Mosque",
+      "observedAt": "2026-12-12",
+      "confidence": "source_backed",
+      "reviewStatus": "editorial_review_pending",
+      "rights": "Original mosque.build summary. Source text and photographs are not reproduced; image rights are recorded separately."
+    },
+    "facts": "Marina Tabassum’s mosque uses brick, light courts and roof apertures around a prayer space oriented within its outer enclosure. The award record describes a column-free hall supported at its perimeter.",
+    "designLessons": [
+      "Study the relationship between site geometry and prayer orientation.",
+      "Use daylight openings and enclosure porosity as testable design variables."
+    ],
+    "reviewQuestions": [
+      "How is qibla established independently of the plot?",
+      "How will roof apertures exclude rain and glare?",
+      "What ventilation performance has actually been calculated?"
+    ],
+    "presetId": "contemporary-local",
+    "componentPatch": {
+      "columnRows": 0,
+      "roofLightRows": 3,
+      "screenPattern": "diamond"
+    },
+    "modelScope": "Builds a generic flat-roof hall with a regular roof-light grid and pierced panels. The rotated cylinder, perimeter support system and original perforation pattern are not reproduced."
+  },
+  {
+    "id": "sancaklar",
+    "name": "Sancaklar Mosque",
+    "place": "Istanbul",
+    "country": "Türkiye",
+    "typology": "Landscape + daylight",
+    "imageLineageId": null,
+    "source": {
+      "url": "https://emrearolat.com/project/sancaklar-mosque/",
+      "title": "Emre Arolat Architecture — Sancaklar Mosque",
+      "observedAt": "2026-12-12",
+      "confidence": "source_backed",
+      "reviewStatus": "editorial_review_pending",
+      "rights": "Original mosque.build summary. Source text and photographs are not reproduced; image rights are recorded separately."
+    },
+    "facts": "The architect describes a prayer hall embedded in a sloping landscape, reached by a descending arrival sequence. Light enters along the prayer-focus wall; gathering and library spaces face the entrance area.",
+    "designLessons": [
+      "Develop the site section and accessible arrival before the façade.",
+      "Study restrained light and material transitions with the community."
+    ],
+    "reviewQuestions": [
+      "How will an accessible route negotiate the slope?",
+      "What retaining, drainage and waterproofing design is required?",
+      "How is the prayer-focus wall lit without glare?"
+    ],
+    "presetId": "contemporary-local",
+    "componentPatch": {
+      "columnRows": 0,
+      "courtDepthM": 8,
+      "roofLightRows": 0
+    },
+    "modelScope": "Builds a generic hall and gathering court for program comparison only. Sloping terrain, retaining structures, stepped interiors and wall-light slots are not modeled."
+  }
+]

@@ -1,5 +1,10 @@
 # What to build next
 
+## Latest executable slice: built mosque references and components
+
+The [reference and component workflow](MOSQUE_PRECEDENTS_COMPONENTS.md) connects ten source-backed mosque records to reviewable building studies, configurable courts/columns/arcades, pierced side-window screens and hosted roof-light voids. Next depth: rights-cleared calibrated drawings, four-iwan topology, explicit dome supports, timber assemblies and coordinated room edits. These remain specified work; generic reference recipes are not measured monument replicas.
+
+
 ## Latest executable slice: semantic CAD authoring
 
 The Design workspace now contains a renderer-neutral CAD document with walls, hosted openings and spaces; preview/commit/cancel transactions; blocking geometry validation; committed revision undo/redo; an accessible plan; and associative wall/opening/space schedules. See [`78_SEMANTIC_CAD_AUTHORING_100.md`](./78_SEMANTIC_CAD_AUTHORING_100.md). It is a bounded conceptual slice, not construction-ready CAD/BIM, code analysis or IFC exchange.

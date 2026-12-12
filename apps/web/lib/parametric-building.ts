@@ -1,3 +1,41 @@
+/** Renderer-neutral component choices. Dimensions are design inputs, never monument measurements. */
+export type BuildingComponents = {
+  courtDepthM:number; porticoDepthM:number; columnRows:number; columnRadiusM:number;
+  columnProfile:"round"|"octagonal"|"square"; archProfile:"segmental"|"pointed"|"lintel";
+  screenPattern:"none"|"square"|"diamond"; screenCells:number;
+  roofLightRows:number; roofLightRadiusM:number;
+};
+export const componentLimits={courtDepthM:[0,30,.5],porticoDepthM:[2,8,.1],columnRows:[0,6,1],columnRadiusM:[.12,.5,.01],screenCells:[2,8,1],roofLightRows:[0,4,1],roofLightRadiusM:[.15,.6,.05]} as const;
+export const componentLabels:Record<keyof typeof componentLimits,string>={courtDepthM:"Courtyard depth (m)",porticoDepthM:"Covered arrival depth (m)",columnRows:"Interior column rows",columnRadiusM:"Column half-width / radius (m)",screenCells:"Screen cells per direction",roofLightRows:"Roof-light rows and columns",roofLightRadiusM:"Roof-light radius (m)"};
+export function defaultBuildingComponents(presetId:string):BuildingComponents {
+  return {courtDepthM:["maghrebi-court","mughal-garden-court"].includes(presetId)?8:0,porticoDepthM:3.8,columnRows:["community-hypostyle","maghrebi-court"].includes(presetId)?2:0,columnRadiusM:.22,columnProfile:"round",archProfile:"segmental",screenPattern:"none",screenCells:4,roofLightRows:0,roofLightRadiusM:.3};
+}
+export function componentErrors(value:unknown):string[] {
+  if(!value||typeof value!=="object"||Array.isArray(value))return ["Component settings must be an object."];
+  const c=value as BuildingComponents,errors:string[]=[];
+  for(const [key,[min,max]] of Object.entries(componentLimits)){const n=c[key as keyof typeof componentLimits];if(typeof n!=="number"||!Number.isFinite(n)||n<min||n>max)errors.push(`${componentLabels[key as keyof typeof componentLimits]}: enter a value from ${min} to ${max}.`);}
+  for(const key of ["columnRows","screenCells","roofLightRows"] as const)if(!Number.isInteger(c[key]))errors.push(`${componentLabels[key]} must be a whole number.`);
+  if(!["round","octagonal","square"].includes(c.columnProfile))errors.push("Choose a supported column section.");
+  if(!["segmental","pointed","lintel"].includes(c.archProfile))errors.push("Choose a supported arcade profile.");
+  if(!["none","square","diamond"].includes(c.screenPattern))errors.push("Choose a supported screen pattern.");
+  if(typeof c.courtDepthM==="number"&&c.courtDepthM>0&&c.courtDepthM<2)errors.push("Use zero for no courtyard, or a courtyard depth of at least 2 m.");
+  return errors;
+}
+export function cleanBuildingComponents(value:BuildingComponents):BuildingComponents {
+  return Object.fromEntries(Object.keys(defaultBuildingComponents("")).map(key=>[key,value[key as keyof BuildingComponents]])) as BuildingComponents;
+}
+export const componentRecipes=[
+  {id:"column-field",name:"Hypostyle column field",description:"Two editable rows inside the hall; coordinate every column with prayer rows and sightlines.",patch:{columnRows:2,columnProfile:"round"}},
+  {id:"timber-section",name:"Octagonal post study",description:"A geometric post section for craft and connection review; no timber grade or capacity is implied.",patch:{columnRows:3,columnProfile:"octagonal"}},
+  {id:"open-court",name:"Open courtyard",description:"An 8 m design starting point connected to the arrival edge; edit its depth for your site.",patch:{courtDepthM:8}},
+  {id:"deep-arrival",name:"Deep arrival canopy",description:"Increase the covered threshold to 5 m; also enable the arrival arcade.",patch:{porticoDepthM:5}},
+  {id:"pointed-arcade",name:"Pointed arcade",description:"Change the portal profile while preserving bay spacing. This is geometric form, not a structural arch design.",patch:{archProfile:"pointed"}},
+  {id:"straight-lintel",name:"Post-and-lintel arrival",description:"A straight member above the arrival columns; connections and spans need engineering.",patch:{archProfile:"lintel"}},
+  {id:"square-screen",name:"Square pierced screen",description:"Add perforated panels within the side-window openings; opening sizes are not airflow or safety ratings.",patch:{screenPattern:"square",screenCells:4}},
+  {id:"diamond-screen",name:"Diamond pierced screen",description:"Use a diagonal aperture grid within each side window; establish craft context separately.",patch:{screenPattern:"diamond",screenCells:4}},
+  {id:"roof-light-grid",name:"Roof-light grid",description:"Nine actual circular holes in a flat deck. Glazing, drainage, glare and weatherproofing are not modeled.",patch:{roofLightRows:3,roofLightRadiusM:.3}},
+] as const;
+
 import type {FloorPlanState, PlanSpace} from "./floor-plan-workspace";
 /** Portable, metre-based geometry. X/Y are plan axes; Z is elevation. */
 export const BUILDING_SCHEMA = "mosque.build/parametric-building@1" as const;
@@ -14,14 +52,14 @@ export type BuildingParameters = {
   schema:typeof BUILDING_SCHEMA; presetId:string; widthM:number; depthM:number;
   heightM:number; wallM:number; slabM:number; doorWidthM:number; doorHeightM:number;
   bays:number; domeRiseM:number; roof:"flat"|"pitched"|"dome"; arcade:boolean;
-  referenceNotes:string;
+  referenceNotes:string; components?:BuildingComponents; precedentId?:string;
 };
 export type Point2 = [number,number];
 export type Point3 = [number,number,number];
-export type Extrusion = {kind:"extrusion"; profile:Point2[]; holes:Point2[][]; origin:Point3; axis:"z"|"negative-y"; depth:number};
+export type Extrusion = {kind:"extrusion"; profile:Point2[]; holes:Point2[][]; origin:Point3; axis:"z"|"negative-y"|"x"; depth:number};
 export type FacetedSolid = {kind:"faceted"; vertices:Point3[]; faces:number[][]};
 export type BuildingSolid = Extrusion|FacetedSolid;
-export type BuildingElement = {id:string; name:string; ifcClass:"IfcWall"|"IfcSlab"|"IfcRoof"|"IfcColumn"|"IfcBeam"|"IfcOpeningElement"; role:"wall"|"floor"|"roof"|"column"|"arch"|"opening"; solids:BuildingSolid[]; hostId?:string};
+export type BuildingElement = {id:string; name:string; ifcClass:"IfcWall"|"IfcSlab"|"IfcRoof"|"IfcColumn"|"IfcBeam"|"IfcPlate"|"IfcOpeningElement"; role:"wall"|"floor"|"roof"|"column"|"arch"|"screen"|"opening"; solids:BuildingSolid[]; hostId?:string};
 export type BuildingModel = {schema:typeof BUILDING_SCHEMA; units:"m"; status:"executable"; parameters:BuildingParameters; elements:BuildingElement[]; grossHallAreaM2:number; internalHallAreaM2:number};
 export const defaultBuilding = ():BuildingParameters => ({schema:BUILDING_SCHEMA,presetId:"ottoman-central",widthM:24,depthM:28,heightM:5.4,wallM:.3,slabM:.25,doorWidthM:2.4,doorHeightM:2.8,bays:5,domeRiseM:5,roof:"dome",arcade:true,referenceNotes:""});
 export const buildingLimits = {
@@ -44,23 +82,38 @@ export function buildingErrors(value:unknown):string[] {
   if(typeof p.referenceNotes!=="string" || p.referenceNotes.length>2000) errors.push("Reference notes must be 2,000 characters or fewer.");
   if([p.doorHeightM,p.heightM].every(n=>typeof n==="number"&&Number.isFinite(n))&&p.doorHeightM>p.heightM-.4) errors.push("Keep at least 0.4 m above the doorway in this study.");
   if([p.doorWidthM,p.widthM,p.wallM].every(n=>typeof n==="number"&&Number.isFinite(n))&&p.doorWidthM>p.widthM-2*p.wallM-1) errors.push("The doorway must fit between the side walls.");
+  if(p.components!==undefined){errors.push(...componentErrors(p.components));if(p.components&&p.components.roofLightRows>0&&p.roof!=="flat")errors.push("Roof lights are supported on the flat deck only. Set roof-light rows to zero before changing roof form.");}
+  const c=p.components??defaultBuildingComponents(p.presetId);
+  if(c&&componentErrors(c).length===0&&c.columnRows>0&&[p.widthM,p.depthM,p.wallM,p.bays].every(Number.isFinite)){
+    if(p.widthM/p.bays-c.columnRadiusM<=p.wallM||p.depthM/(c.columnRows+1)-c.columnRadiusM<=p.wallM)errors.push("The column grid intersects the walls. Reduce column size or rows/bays, or enlarge the hall.");
+    if(c.roofLightRows>0){
+      let blocked=false;
+      for(let row=1;row<=c.columnRows;row++)for(let col=1;col<p.bays;col++)for(let r=1;r<=c.roofLightRows;r++)for(let k=1;k<=c.roofLightRows;k++){
+        const dx=p.widthM*(col/p.bays-k/(c.roofLightRows+1)),dy=p.depthM*(row/(c.columnRows+1)-r/(c.roofLightRows+1));
+        const clearance=c.columnRadiusM*(c.columnProfile==="square"?Math.SQRT2:1)+c.roofLightRadiusM;
+        if(Math.hypot(dx,dy)<clearance)blocked=true;
+      }
+      if(blocked)errors.push("A column obstructs a roof-light opening. Change the column grid, roof-light grid or radii before applying.");
+    }
+  }
+  if(p.precedentId!==undefined&&(typeof p.precedentId!=="string"||!/^[a-z0-9-]{1,80}$/.test(p.precedentId)))errors.push("Invalid precedent reference.");
   return errors;
 }
 export function safeBuilding(value:unknown):BuildingParameters|null {
   if(buildingErrors(value).length) return null;
   // Drop unknown fields from imported project data.
   const p=value as BuildingParameters;
-  return Object.fromEntries(Object.keys(defaultBuilding()).map(key=>[key,p[key as keyof BuildingParameters]])) as BuildingParameters;
+  return {...Object.fromEntries(Object.keys(defaultBuilding()).map(key=>[key,p[key as keyof BuildingParameters]])),...(p.components?{components:cleanBuildingComponents(p.components)}:{}),...(p.precedentId?{precedentId:p.precedentId}:{})} as BuildingParameters;
 }
 export function applyBuildingPreset(p:BuildingParameters,id:string):BuildingParameters {
   const preset=buildingPresets.find(x=>x.id===id);
   if(!preset) return p;
-  return {...p,presetId:id,roof:preset.roof,arcade:preset.arcade};
+  const {precedentId:_reference,...base}=p;return {...base,presetId:id,roof:preset.roof,arcade:preset.arcade,components:defaultBuildingComponents(id)};
 }
 export function buildingLayout(p:BuildingParameters) {
-  const hasCourt=["maghrebi-court","mughal-garden-court"].includes(p.presetId);
-  const arrivalDepthM=p.arcade?3.8:0;
-  return {hasCourt,courtStartM:p.depthM+arrivalDepthM,totalDepthM:p.depthM+arrivalDepthM+(hasCourt?8:0)};
+  const c=p.components??defaultBuildingComponents(p.presetId),hasCourt=c.courtDepthM>0;
+  const arrivalDepthM=p.arcade?c.porticoDepthM:0;
+  return {hasCourt,arrivalDepthM,courtDepthM:c.courtDepthM,courtStartM:p.depthM+arrivalDepthM,totalDepthM:p.depthM+arrivalDepthM+c.courtDepthM};
 }
 const rect=(w:number,d:number):Point2[]=>[[0,0],[w,0],[w,d],[0,d]];
 const extrusion=(profile:Point2[],depth:number,origin:Point3,axis:Extrusion["axis"]="z",holes:Point2[][]=[]):Extrusion=>({kind:"extrusion",profile,holes,origin,axis,depth});
@@ -92,6 +145,7 @@ export function domeShell(radius:number,rise:number,thickness:number,origin:Poin
 export function createBuilding(p:BuildingParameters):BuildingModel {
   const errors=buildingErrors(p);if(errors.length) throw new Error(errors.join(" "));
   const {widthM:w,depthM:d,heightM:h,wallM:t,slabM:s,doorWidthM:dw,doorHeightM:dh}=p,elements:BuildingElement[]=[];
+  const c=p.components??defaultBuildingComponents(p.presetId);
   const add=(id:string,name:string,ifcClass:BuildingElement["ifcClass"],role:BuildingElement["role"],solids:BuildingSolid[],hostId?:string)=>elements.push({id,name,ifcClass,role,solids,...(hostId?{hostId}:{})});
   add("floor","Hall floor slab","IfcSlab","floor",[box(0,0,-s,w,d,s)]);
   add("wall-qibla","Prayer-focus wall (orientation to be set on site)","IfcWall","wall",[box(0,0,0,w,t,h)]);
@@ -123,18 +177,26 @@ export function createBuilding(p:BuildingParameters):BuildingModel {
       const pts:Point2[]=side===0?[[0,0],[w/2,rise],[w/2,rise+s],[0,s]]:[[w/2,rise],[w,0],[w,s],[w/2,rise+s]];
       add(`roof-slope-${side}`,`${side===0?"West":"East"} pitched roof`,"IfcRoof","roof",[extrusion(pts,d,[0,d,h],"negative-y")]);
     }
-  } else add("roof-flat","Flat roof deck","IfcSlab","roof",[box(0,0,h,w,d,s)]);
-  if(["community-hypostyle","maghrebi-court"].includes(p.presetId)) {
-    for(let row=1;row<=2;row++) for(let col=1;col<p.bays;col++) add(`hall-column-${row}-${col}`,`Hall column ${row}.${col}`,"IfcColumn","column",[extrusion(circle(.22),h,[w*col/p.bays,d*row/3,0])]);
+  } else {
+    const holes:Point2[][]=[];
+    for(let row=1;row<=c.roofLightRows;row++)for(let col=1;col<=c.roofLightRows;col++){
+      const x=w*col/(c.roofLightRows+1),y=d*row/(c.roofLightRows+1);
+      holes.push(circle(c.roofLightRadiusM,x,y).toReversed());
+      add(`roof-light-${row}-${col}`,`Roof light ${row}.${col} void`,"IfcOpeningElement","opening",[extrusion(circle(c.roofLightRadiusM),s,[x,y,h])],"roof-flat");
+    }
+    add("roof-flat","Flat roof deck","IfcSlab","roof",[extrusion(rect(w,d),s,[0,0,h],"z",holes)]);
   }
+  const columnProfile=c.columnProfile==="square"?rect(c.columnRadiusM*2,c.columnRadiusM*2).map(([x,y])=>[x-c.columnRadiusM,y-c.columnRadiusM] as Point2):c.columnProfile==="octagonal"?Array.from({length:8},(_,i)=>[c.columnRadiusM*Math.cos(i*Math.PI/4),c.columnRadiusM*Math.sin(i*Math.PI/4)] as Point2):circle(c.columnRadiusM);
+  for(let row=1;row<=c.columnRows;row++)for(let col=1;col<p.bays;col++)add(`hall-column-${row}-${col}`,`Hall column ${row}.${col} · ${c.columnProfile}`,"IfcColumn","column",[extrusion(columnProfile,h,[w*col/p.bays,d*row/(c.columnRows+1),0])]);
   if(p.arcade) {
-    const front=d+3.5,bay=(w-.6)/p.bays,colR=.2,spring=2.3;
-    add("portico-floor","Covered arrival floor","IfcSlab","floor",[box(0,d,-s,w,3.8,s)]);
-    add("portico-roof","Covered arrival roof","IfcSlab","roof",[box(0,d,h,w,3.8,s)]);
+    const front=d+c.porticoDepthM-.3,bay=(w-.6)/p.bays,colR=.2,spring=2.3;
+    add("portico-floor","Covered arrival floor","IfcSlab","floor",[box(0,d,-s,w,c.porticoDepthM,s)]);
+    add("portico-roof","Covered arrival roof","IfcSlab","roof",[box(0,d,h,w,c.porticoDepthM,s)]);
     for(let i=0;i<=p.bays;i++) add(`portico-column-${i}`,`Portico column ${i+1}`,"IfcColumn","column",[extrusion(circle(colR),spring,[.3+i*bay,front,0])]);
     for(let i=0;i<p.bays;i++) {
       const radius=bay/2-.2,archRise=Math.min(radius,.65),outer:Point2[]=[],inner:Point2[]=[];
-      for(let j=0;j<=24;j++) {const a=j/24*Math.PI;outer.push([(radius+.2)*Math.cos(a),(archRise+.2)*Math.sin(a)]);inner.push([radius*Math.cos(a),archRise*Math.sin(a)]);}
+      const rise=c.archProfile==="lintel"?0:c.archProfile==="pointed"?Math.min(radius, h-spring-.3):archRise;
+      for(let j=0;j<=24;j++) {const a=j/24*Math.PI,shape=c.archProfile==="lintel"?1:c.archProfile==="pointed"?1-Math.abs(Math.cos(a)):Math.sin(a);outer.push([(radius+.2)*Math.cos(a),(rise+.2)*shape]);inner.push([radius*Math.cos(a),rise*shape]);}
       add(`portico-arch-${i}`,`Portico arch ${i+1}`,"IfcBeam","arch",[extrusion([...outer,...inner.toReversed()],.4,[.3+(i+.5)*bay,front+.2,spring],"negative-y")]);
       // Spandrel carries the arcade to the roof datum without claiming a structural system.
       const top=h-spring,profile:Point2[]=[[-radius-.2,top],...outer.toReversed(),[radius+.2,top]];
@@ -144,7 +206,17 @@ export function createBuilding(p:BuildingParameters):BuildingModel {
     }
   }
   const layout=buildingLayout(p);
-  if(layout.hasCourt) add("court","Open courtyard study","IfcSlab","floor",[box(0,layout.courtStartM,-s,w,8,s)]);
+  if(layout.hasCourt) add("court","Open courtyard study","IfcSlab","floor",[box(0,layout.courtStartM,-s,w,layout.courtDepthM,s)]);
+  if(c.screenPattern!=="none")for(const opening of elements.filter(e=>e.role==="opening"&&e.id.startsWith("window-"))){
+    const o=opening.solids[0] as Extrusion,ww=o.profile[2][1],hh=o.depth,cellW=ww/c.screenCells,cellH=hh/c.screenCells,holes:Point2[][]=[];
+    for(let row=0;row<c.screenCells;row++)for(let col=0;col<c.screenCells;col++){
+      const x=(col+.5)*cellW,y=(row+.5)*cellH,rx=cellW*.32,ry=cellH*.32;
+      holes.push((c.screenPattern==="diamond"?[[x-rx,y],[x,y-ry],[x+rx,y],[x,y+ry]]:[[x-rx,y-ry],[x+rx,y-ry],[x+rx,y+ry],[x-rx,y+ry]]).toReversed() as Point2[]);
+    }
+    // Profile coordinates are Y/Z; positive-X extrusion gives a pierced window infill.
+    const depth=.06,x=o.origin[0]+t/2-depth/2;
+    add(`screen-${opening.id}`,`${c.screenPattern} screen · ${opening.name}`,"IfcPlate","screen",[{kind:"extrusion",profile:rect(ww,hh),holes,origin:[x,o.origin[1],o.origin[2]],axis:"x",depth}]);
+  }
   return {schema:BUILDING_SCHEMA,units:"m",status:"executable",parameters:{...p},elements,grossHallAreaM2:w*d,internalHallAreaM2:(w-2*t)*(d-2*t)};
 }
 
@@ -155,10 +227,10 @@ export function buildingToFloorPlan(p:BuildingParameters,existing:FloorPlanState
   const levelId=existing.levels[0].id,t=p.wallM,spaces:PlanSpace[]=[];
   const add=(id:string,name:string,kind:PlanSpace["kind"],xM:number,yM:number,widthM:number,depthM:number)=>spaces.push({id,levelId,name,kind,xM,yM,widthM,depthM,clearHeightM:p.heightM,capacityInput:0,accessibleJourney:false,privacy:"transition",adjacentTo:[],separateFrom:[],finishRef:"",notes:"From dimensioned building study. Coordinate program, qibla, accessibility, structure and services."});
   add("building-prayer","Prayer hall","prayer",t,t,p.widthM-2*t,p.depthM-2*t);
-  if(p.arcade)add("building-arrival","Covered arrival","circulation",0,p.depthM,p.widthM,3.8);
+  if(p.arcade)add("building-arrival","Covered arrival","circulation",0,p.depthM,p.widthM,buildingLayout(p).arrivalDepthM);
   const layout=buildingLayout(p);
-  if(layout.hasCourt)add("building-court","Open courtyard","courtyard",0,layout.courtStartM,p.widthM,8);
-  const openings=model.elements.filter(e=>e.role==="opening").map(e=>{
+  if(layout.hasCourt)add("building-court","Open courtyard","courtyard",0,layout.courtStartM,p.widthM,layout.courtDepthM);
+  const openings=model.elements.filter(e=>e.role==="opening"&&e.hostId?.startsWith("wall-")).map(e=>{
     const solid=e.solids[0] as Extrusion,entry=e.id==="opening-entry",west=e.hostId==="wall-west";
     return {id:e.id,spaceId:"building-prayer",levelId,kind:entry?"door" as const:"window" as const,label:e.name,hostEdge:entry?"south" as const:west?"west" as const:"east" as const,offsetM:entry?p.widthM/2-t:solid.origin[1]+solid.profile[2][1]/2-t,widthM:entry?p.doorWidthM:solid.profile[2][1],heightM:solid.depth,sillM:solid.origin[2],operation:"Unspecified",fireEvidenceRef:"",accessEvidenceRef:"",notes:entry?"Door assembly and operation require design.":"Window sill carried from the building study."};
   });
